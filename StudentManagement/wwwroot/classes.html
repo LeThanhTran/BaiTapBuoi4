@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Lớp Học</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <div>
+                    <h1>Quản Lý Sinh Viên</h1>
+                    <p style="font-size: 0.875rem; opacity: 0.9;">Hệ thống quản lý hiện đại</p>
+                </div>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">🏠 Trang Chủ</a></li>
+                    <li><a href="/classes.html" class="active">📚 Lớp Học</a></li>
+                    <li><a href="/students.html">👨‍🎓 Sinh Viên</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">📚 Quản Lý Lớp Học</h2>
+                    <p style="opacity: 0.9;">Thêm, sửa, xóa và xem thông tin các lớp học</p>
+                </div>
+                <button onclick="openAddModal()" class="btn btn-success">
+                    ➕ Thêm Lớp Mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Classes List -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 Danh Sách Lớp Học</h2>
+                <span id="totalCount" class="badge badge-primary">0 lớp</span>
+            </div>
+            <div id="classesContainer">
+                <div class="loading" style="margin: 2rem auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Class Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">➕ Thêm Lớp Học Mới</h3>
+                <button class="close-btn" onclick="hideModal('classModal')">✕</button>
+            </div>
+            <form id="classForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="classId">
+                
+                <div class="form-group">
+                    <label class="form-label">📝 Tên Lớp *</label>
+                    <input type="text" id="className" class="form-input" required placeholder="Ví dụ: Lớp 12A1">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📄 Mô Tả *</label>
+                    <input type="text" id="classDescription" class="form-input" required placeholder="Ví dụ: Lớp 12 chuyên Toán">
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="hideModal('classModal')">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        💾 Lưu Lớp Học
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Class Details Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">👁️ Chi Tiết Lớp Học</h3>
+                <button class="close-btn" onclick="hideModal('viewModal')">✕</button>
+            </div>
+            <div id="classDetails"></div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        let classes = [];
+        let editingId = null;
+
+        // Load all classes
+        async function loadClasses() {
+            try {
+                showLoading('classesContainer');
+                classes = await apiGet('/api/classes');
+                
+                document.getElementById('totalCount').textContent = `${classes.length} lớp`;
+                
+                if (classes.length === 0) {
+                    document.getElementById('classesContainer').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📚</div>
+                            <div class="empty-state-text">Chưa có lớp học nào</div>
+                            <button onclick="openAddModal()" class="btn btn-primary" style="margin-top: 1rem;">
+                                ➕ Thêm Lớp Đầu Tiên
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    displayClasses();
+                }
+            } catch (error) {
+                console.error('Error loading classes:', error);
+                showAlert('Lỗi khi tải danh sách lớp học!', 'danger');
+            }
+        }
+
+        function displayClasses() {
+            const container = document.getElementById('classesContainer');
+            container.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên Lớp</th>
+                                <th>Mô Tả</th>
+                                <th>Số Sinh Viên</th>
+                                <th style="text-align: center;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${classes.map(cls => `
+                                <tr>
+                                    <td><span class="badge badge-primary">#${cls.id}</span></td>
+                                    <td><strong>${cls.name}</strong></td>
+                                    <td>${cls.description}</td>
+                                    <td>
+                                        <span class="badge badge-success">
+                                            ${cls.students ? cls.students.length : 0} sinh viên
+                                        </span>
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <button onclick="viewClass(${cls.id})" class="btn btn-primary btn-sm" title="Xem chi tiết">
+                                            👁️
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = '➕ Thêm Lớp Học Mới';
+            document.getElementById('submitBtn').innerHTML = '💾 Lưu Lớp Học';
+            document.getElementById('classForm').reset();
+            document.getElementById('classId').value = '';
+            showModal('classModal');
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            if (!validateForm('classForm')) {
+                showAlert('Vui lòng điền đầy đủ thông tin!', 'warning');
+                return;
+            }
+            
+            const classData = {
+                name: document.getElementById('className').value,
+                description: document.getElementById('classDescription').value
+            };
+            
+            try {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading"></span> Đang lưu...';
+                
+                const result = await apiPost('/api/classes', classData);
+                
+                showAlert('✅ Thêm lớp học thành công!', 'success');
+                hideModal('classModal');
+                await loadClasses();
+                
+            } catch (error) {
+                console.error('Error saving class:', error);
+                showAlert(error.message || 'Lỗi khi lưu lớp học!', 'danger');
+            } finally {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '💾 Lưu Lớp Học';
+            }
+        }
+
+        async function viewClass(id) {
+            try {
+                const cls = await apiGet(`/api/classes/${id}`);
+                
+                const detailsHTML = `
+                    <div style="padding: 1rem 0;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${cls.name}</h3>
+                            <p style="opacity: 0.9;">${cls.description}</p>
+                        </div>
+                        
+                        <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <div>
+                                    <div class="stat-label">Mã Lớp</div>
+                                    <div style="font-size: 1.25rem; font-weight: 600; color: var(--primary-color);">#${cls.id}</div>
+                                </div>
+                                <div>
+                                    <div class="stat-label">Tổng Sinh Viên</div>
+                                    <div style="font-size: 1.25rem; font-weight: 600; color: var(--success-color);">
+                                        ${cls.students ? cls.students.length : 0} sinh viên
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${cls.students && cls.students.length > 0 ? `
+                            <div>
+                                <h4 style="margin-bottom: 1rem; color: var(--text-primary);">👨‍🎓 Danh sách sinh viên:</h4>
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Họ Tên</th>
+                                                <th>Email</th>
+                                                <th>Ngày Sinh</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${cls.students.map(student => `
+                                                <tr>
+                                                    <td><span class="badge badge-primary">#${student.id}</span></td>
+                                                    <td><strong>${student.fullName}</strong></td>
+                                                    <td>${student.email}</td>
+                                                    <td>${formatDate(student.dateOfBirth)}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">👨‍🎓</div>
+                                <div class="empty-state-text">Lớp chưa có sinh viên nào</div>
+                            </div>
+                        `}
+                    </div>
+                `;
+                
+                document.getElementById('classDetails').innerHTML = detailsHTML;
+                showModal('viewModal');
+                
+            } catch (error) {
+                console.error('Error viewing class:', error);
+                showAlert('Lỗi khi xem chi tiết lớp!', 'danger');
+            }
+        }
+
+        // Load classes on page load
+        document.addEventListener('DOMContentLoaded', loadClasses);
+    </script>
+</body>
+</html>

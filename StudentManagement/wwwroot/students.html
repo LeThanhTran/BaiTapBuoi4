@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sinh Viên</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎓</div>
+                <div>
+                    <h1>Quản Lý Sinh Viên</h1>
+                    <p style="font-size: 0.875rem; opacity: 0.9;">Hệ thống quản lý hiện đại</p>
+                </div>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="/">🏠 Trang Chủ</a></li>
+                    <li><a href="/classes.html">📚 Lớp Học</a></li>
+                    <li><a href="/students.html" class="active">👨‍🎓 Sinh Viên</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Page Header -->
+        <div class="card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">👨‍🎓 Quản Lý Sinh Viên</h2>
+                    <p style="opacity: 0.9;">Thêm, sửa, xóa và xem thông tin sinh viên</p>
+                </div>
+                <button onclick="openAddModal()" class="btn" style="background: white; color: var(--success-color);">
+                    ➕ Thêm Sinh Viên
+                </button>
+            </div>
+        </div>
+
+        <!-- Students List -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">📋 Danh Sách Sinh Viên</h2>
+                <span id="totalCount" class="badge badge-success">0 sinh viên</span>
+            </div>
+            <div id="studentsContainer">
+                <div class="loading" style="margin: 2rem auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">➕ Thêm Sinh Viên Mới</h3>
+                <button class="close-btn" onclick="hideModal('studentModal')">✕</button>
+            </div>
+            <form id="studentForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="studentId">
+                
+                <div class="form-group">
+                    <label class="form-label">👤 Họ và Tên *</label>
+                    <input type="text" id="fullName" class="form-input" required placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📧 Email *</label>
+                    <input type="email" id="email" class="form-input" required placeholder="example@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📅 Ngày Sinh *</label>
+                    <input type="date" id="dateOfBirth" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">📚 Lớp Học *</label>
+                    <select id="classId" class="form-input" required>
+                        <option value="">-- Chọn lớp học --</option>
+                    </select>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="hideModal('studentModal')">
+                        Hủy
+                    </button>
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        💾 Lưu Sinh Viên
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Student Details Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">👁️ Chi Tiết Sinh Viên</h3>
+                <button class="close-btn" onclick="hideModal('viewModal')">✕</button>
+            </div>
+            <div id="studentDetails"></div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        let students = [];
+        let classes = [];
+        let editingId = null;
+
+        // Load all students
+        async function loadStudents() {
+            try {
+                showLoading('studentsContainer');
+                students = await apiGet('/api/students');
+                
+                document.getElementById('totalCount').textContent = `${students.length} sinh viên`;
+                
+                if (students.length === 0) {
+                    document.getElementById('studentsContainer').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👨‍🎓</div>
+                            <div class="empty-state-text">Chưa có sinh viên nào</div>
+                            <button onclick="openAddModal()" class="btn btn-success" style="margin-top: 1rem;">
+                                ➕ Thêm Sinh Viên Đầu Tiên
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    displayStudents();
+                }
+            } catch (error) {
+                console.error('Error loading students:', error);
+                showAlert('Lỗi khi tải danh sách sinh viên!', 'danger');
+            }
+        }
+
+        // Load classes for dropdown
+        async function loadClasses() {
+            try {
+                classes = await apiGet('/api/classes');
+                const classSelect = document.getElementById('classId');
+                classSelect.innerHTML = '<option value="">-- Chọn lớp học --</option>' +
+                    classes.map(cls => `<option value="${cls.id}">${cls.name}</option>`).join('');
+            } catch (error) {
+                console.error('Error loading classes:', error);
+            }
+        }
+
+        function displayStudents() {
+            const container = document.getElementById('studentsContainer');
+            container.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Họ Tên</th>
+                                <th>Email</th>
+                                <th>Ngày Sinh</th>
+                                <th>Lớp</th>
+                                <th style="text-align: center;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${students.map(student => `
+                                <tr>
+                                    <td><span class="badge badge-primary">#${student.id}</span></td>
+                                    <td><strong>${student.fullName}</strong></td>
+                                    <td>${student.email}</td>
+                                    <td>${formatDate(student.dateOfBirth)}</td>
+                                    <td>
+                                        ${student.class ? `<span class="badge badge-success">${student.class.name}</span>` : '-'}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <button onclick="viewStudent(${student.id})" class="btn btn-primary btn-sm" title="Xem">
+                                            👁️
+                                        </button>
+                                        <button onclick="editStudent(${student.id})" class="btn btn-warning btn-sm" title="Sửa">
+                                            ✏️
+                                        </button>
+                                        <button onclick="deleteStudent(${student.id})" class="btn btn-danger btn-sm" title="Xóa">
+                                            🗑️
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function openAddModal() {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = '➕ Thêm Sinh Viên Mới';
+            document.getElementById('submitBtn').innerHTML = '💾 Lưu Sinh Viên';
+            document.getElementById('studentForm').reset();
+            document.getElementById('studentId').value = '';
+            await loadClasses();
+            showModal('studentModal');
+        }
+
+        async function editStudent(id) {
+            try {
+                editingId = id;
+                const student = await apiGet(`/api/students/${id}`);
+                
+                document.getElementById('modalTitle').textContent = '✏️ Sửa Thông Tin Sinh Viên';
+                document.getElementById('submitBtn').innerHTML = '💾 Cập Nhật';
+                document.getElementById('studentId').value = student.id;
+                document.getElementById('fullName').value = student.fullName;
+                document.getElementById('email').value = student.email;
+                document.getElementById('dateOfBirth').value = student.dateOfBirth.split('T')[0];
+                
+                await loadClasses();
+                document.getElementById('classId').value = student.classId;
+                
+                showModal('studentModal');
+            } catch (error) {
+                console.error('Error loading student:', error);
+                showAlert('Lỗi khi tải thông tin sinh viên!', 'danger');
+            }
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            if (!validateForm('studentForm')) {
+                showAlert('Vui lòng điền đầy đủ thông tin!', 'warning');
+                return;
+            }
+            
+            const studentData = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                dateOfBirth: document.getElementById('dateOfBirth').value,
+                classId: parseInt(document.getElementById('classId').value)
+            };
+            
+            try {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading"></span> Đang lưu...';
+                
+                if (editingId) {
+                    await apiPut(`/api/students/${editingId}`, studentData);
+                    showAlert('✅ Cập nhật sinh viên thành công!', 'success');
+                } else {
+                    await apiPost('/api/students', studentData);
+                    showAlert('✅ Thêm sinh viên thành công!', 'success');
+                }
+                
+                hideModal('studentModal');
+                await loadStudents();
+                
+            } catch (error) {
+                console.error('Error saving student:', error);
+                showAlert(error.message || 'Lỗi khi lưu sinh viên!', 'danger');
+            } finally {
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = editingId ? '💾 Cập Nhật' : '💾 Lưu Sinh Viên';
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa sinh viên này?')) {
+                return;
+            }
+            
+            try {
+                await apiDelete(`/api/students/${id}`);
+                showAlert('✅ Xóa sinh viên thành công!', 'success');
+                await loadStudents();
+            } catch (error) {
+                console.error('Error deleting student:', error);
+                showAlert('Lỗi khi xóa sinh viên!', 'danger');
+            }
+        }
+
+        async function viewStudent(id) {
+            try {
+                const student = await apiGet(`/api/students/${id}`);
+                
+                const detailsHTML = `
+                    <div style="padding: 1rem 0;">
+                        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; text-align: center;">
+                            <div style="font-size: 4rem; margin-bottom: 0.5rem;">👨‍🎓</div>
+                            <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">${student.fullName}</h3>
+                            <p style="opacity: 0.9;">${student.email}</p>
+                        </div>
+                        
+                        <div style="display: grid; gap: 1rem;">
+                            <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
+                                <div class="stat-label">Mã Sinh Viên</div>
+                                <div style="font-size: 1.25rem; font-weight: 600; color: var(--primary-color);">#${student.id}</div>
+                            </div>
+                            
+                            <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
+                                <div class="stat-label">Ngày Sinh</div>
+                                <div style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary);">
+                                    ${formatDate(student.dateOfBirth)}
+                                </div>
+                            </div>
+                            
+                            <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
+                                <div class="stat-label">Lớp Học</div>
+                                <div style="font-size: 1.25rem; font-weight: 600; color: var(--success-color);">
+                                    ${student.class ? student.class.name : 'Chưa xác định'}
+                                </div>
+                                ${student.class ? `<div style="color: var(--text-secondary); margin-top: 0.25rem; font-size: 0.875rem;">${student.class.description}</div>` : ''}
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                            <button onclick="hideModal('viewModal'); editStudent(${student.id});" class="btn btn-warning" style="flex: 1;">
+                                ✏️ Chỉnh Sửa
+                            </button>
+                            <button onclick="hideModal('viewModal'); deleteStudent(${student.id});" class="btn btn-danger" style="flex: 1;">
+                                🗑️ Xóa
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('studentDetails').innerHTML = detailsHTML;
+                showModal('viewModal');
+                
+            } catch (error) {
+                console.error('Error viewing student:', error);
+                showAlert('Lỗi khi xem chi tiết sinh viên!', 'danger');
+            }
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudents();
+            loadClasses();
+        });
+    </script>
+</body>
+</html>

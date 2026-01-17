@@ -38,3 +38,9 @@ C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\StudentManagement.pdb
 C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\StudentManagement.genruntimeconfig.cache
 C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\ref\StudentManagement.dll
 C:\baithuchanh4\StudentManagement\bin\Debug\net10.0\StudentManagement_Postman_Collection.json
+C:\baithuchanh4\StudentManagement\bin\Debug\net10.0\StudentManagement.staticwebassets.runtime.json
+C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\compressed\61qd1aftx1-{0}-svkskjk89m-svkskjk89m.gz
+C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\compressed\qp7wqys9a5-{0}-exwvs20ol0-exwvs20ol0.gz
+C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\compressed\45ml7v1x0w-{0}-t0nvmrizcx-t0nvmrizcx.gz
+C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\compressed\snez7n7ew8-{0}-v1f8u92x1t-v1f8u92x1t.gz
+C:\baithuchanh4\StudentManagement\obj\Debug\net10.0\compressed\e52vkmcwz1-{0}-9i81wfy426-9i81wfy426.gz
