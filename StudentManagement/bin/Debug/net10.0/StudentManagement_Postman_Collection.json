@@ -1,0 +1,219 @@
+{
+	"info": {
+		"_postman_id": "student-management-api",
+		"name": "Student Management API - Clean Architecture",
+		"description": "API quản lý sinh viên và lớp học theo Clean Architecture",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Classes",
+			"item": [
+				{
+					"name": "GET All Classes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/classes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"classes"
+							]
+						},
+						"description": "Lấy danh sách tất cả lớp học"
+					},
+					"response": []
+				},
+				{
+					"name": "GET Class By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/classes/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"classes",
+								"1"
+							]
+						},
+						"description": "Lấy chi tiết lớp học theo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "POST Create Class",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Lớp 12A3\",\n  \"description\": \"Lớp 12 chuyên Hóa\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/classes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"classes"
+							]
+						},
+						"description": "Tạo lớp học mới"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Students",
+			"item": [
+				{
+					"name": "GET All Students",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/students",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"students"
+							]
+						},
+						"description": "Lấy danh sách tất cả sinh viên"
+					},
+					"response": []
+				},
+				{
+					"name": "GET Student By ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/students/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"students",
+								"1"
+							]
+						},
+						"description": "Lấy chi tiết sinh viên theo ID"
+					},
+					"response": []
+				},
+				{
+					"name": "POST Create Student",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Lê Văn C\",\n  \"email\": \"lvc@example.com\",\n  \"dateOfBirth\": \"2005-03-10\",\n  \"classId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/students",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"students"
+							]
+						},
+						"description": "Thêm sinh viên mới"
+					},
+					"response": []
+				},
+				{
+					"name": "PUT Update Student",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Nguyễn Văn A - Updated\",\n  \"email\": \"nva.updated@example.com\",\n  \"dateOfBirth\": \"2005-05-15\",\n  \"classId\": 2\n}"
+						},
+						"url": {
+							"raw": "http://localhost:5000/api/students/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"students",
+								"1"
+							]
+						},
+						"description": "Cập nhật thông tin sinh viên"
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE Student",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:5000/api/students/2",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "5000",
+							"path": [
+								"api",
+								"students",
+								"2"
+							]
+						},
+						"description": "Xóa sinh viên"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
